@@ -1,0 +1,54 @@
+filebeat.inputs:
+  - type: log
+    enabled: true
+    paths:
+      - /var/log/zeek/current/*.log
+    fields:
+      source: zeek
+    fields_under_root: false
+    json.keys_under_root: true
+    json.add_error_key: true
+    multiline.type: pattern
+    multiline.pattern: '^\{'
+    multiline.negate: true
+    multiline.match: after
+
+  - type: log
+    enabled: true
+    paths:
+      - /var/log/suricata/eve.json
+    fields:
+      source: suricata
+    fields_under_root: false
+    json.keys_under_root: true
+    json.add_error_key: true
+    multiline.type: pattern
+    multiline.pattern: '^\{'
+    multiline.negate: true
+    multiline.match: after
+
+output.elasticsearch:
+  hosts: ["${OPENSEARCH_URL}"]
+  username: "${OPENSEARCH_USER}"
+  password: "${OPENSEARCH_PASSWORD}"
+  ssl.verification_mode: none
+  index: "%{[fields.source]}-%{+yyyy.MM.dd}"
+  # M5 FIX: retry/backoff so transient OpenSearch outages don't drop logs
+  max_retries: 5
+  backoff.init: 1s
+  backoff.max: 60s
+  bulk_max_size: 200
+
+setup.template.name: "network-logs"
+setup.template.pattern: "zeek-*,suricata-*"
+setup.ilm.enabled: false
+
+# M5 FIX: basic monitoring + clearer logs for troubleshooting
+monitoring.enabled: false
+logging.level: warning
+logging.to_files: true
+logging.files:
+  path: /usr/share/filebeat/logs
+  name: filebeat.log
+  keepfiles: 3
+  permissions: 0640

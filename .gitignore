@@ -1,0 +1,23 @@
+# Secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+
+# Data
+postgres_data/
+ollama_data/
+redis_data/
+wazuh-docker/
+
+# System
+.DS_Store
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
